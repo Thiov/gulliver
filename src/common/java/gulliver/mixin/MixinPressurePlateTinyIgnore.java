@@ -25,9 +25,8 @@ import java.util.List;
  * WeightedPressurePlateBlock.getSignalStrength (count → power level),
  * so a single mixin point covers both cases.
  *
- * Re-implements the count rather than decrementing because vanilla's
- * filter ({@code !Entity.isIgnoringBlockTriggers}) needs to stay — we
- * just AND in {@code !isTiny()}.
+ * Vanilla's count stays (with its filter, {@code !Entity.isIgnoringBlockTriggers});
+ * the tinies in it are counted again and taken off.
  *
  * Also springs tinies off a plate that comes back up (TinyBlocks, #19).
  *
@@ -51,14 +50,22 @@ public abstract class MixinPressurePlateTinyIgnore {
         }
     }
 
-    @Inject(method = "getEntityCount", at = @At("HEAD"), cancellable = true)
+    /**
+     * Takes the tinies out of vanilla's count instead of replacing the
+     * query: other mods' changes to the query itself (Lilliput Unbound finds
+     * the bodies of a lattice level through it) stay in effect. The filter
+     * is vanilla's, so the result is what counting without tinies gives.
+     */
+    @Inject(method = "getEntityCount", at = @At("RETURN"), cancellable = true)
     private static void gulliver$skipTinies(Level level, AABB aabb,
                                               Class<? extends Entity> clazz,
                                               CallbackInfoReturnable<Integer> cir) {
-        List<? extends Entity> list = level.getEntitiesOfClass(clazz, aabb,
+        int count = cir.getReturnValueI();
+        if (count <= 0) return;
+        List<? extends Entity> tinies = level.getEntitiesOfClass(clazz, aabb,
                 e -> !e.isSpectator()
                   && !e.isIgnoringBlockTriggers()
-                  && !((IResizeableEntity) e).isTiny());
-        cir.setReturnValue(list.size());
+                  && ((IResizeableEntity) e).isTiny());
+        if (!tinies.isEmpty()) cir.setReturnValue(Math.max(0, count - tinies.size()));
     }
 }
