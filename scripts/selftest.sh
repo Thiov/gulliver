@@ -5,6 +5,7 @@
 #   scripts/selftest.sh <mc-version> <loader> [server|client|both]
 set -u
 cd "$(dirname "$0")/.."
+ROOT="$(pwd -P)"
 MC="$1"; LOADER="$2"; WHAT="${3:-both}"
 DIR="versions/$MC/$LOADER"
 RUN="$DIR/run"
@@ -34,10 +35,14 @@ run_one() { # side timeout-seconds
         sleep 2; waited=$((waited + 2))
         if [ $waited -ge "$limit" ]; then echo "[$MC/$LOADER/$side] TIMEOUT after ${limit}s"; break; fi
     done
-    # Stop every JVM this run started (the game), but never a Gradle daemon.
+    # Stop the JVMs this run started for this checkout only (its game), never a
+    # Gradle daemon and never a JVM of another checkout or project: other
+    # builds and games may run on this machine at the same time.
     for p in $(pgrep -f java); do
         case "$before" in *" $p "*) continue ;; esac
-        ps -o command= -p "$p" | grep -q "GradleDaemon" && continue
+        cmd=$(ps -o command= -p "$p")
+        echo "$cmd" | grep -q "GradleDaemon" && continue
+        echo "$cmd" | grep -qF "$ROOT/versions/" || continue
         kill "$p" >/dev/null 2>&1
     done
     kill $pid >/dev/null 2>&1; wait $pid 2>/dev/null
