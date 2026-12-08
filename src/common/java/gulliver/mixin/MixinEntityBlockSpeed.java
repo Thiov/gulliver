@@ -31,7 +31,7 @@ public abstract class MixinEntityBlockSpeed {
     private void gulliver$sizedSpeedFactor(CallbackInfoReturnable<Float> cir) {
         Entity self = (Entity) (Object) this;
         IResizeableEntity sized = (IResizeableEntity) self;
-        if (sized.getSizeMultiplier() == 1.0F) return;
+        if (gulliver.common.Kinematics.size(self) == 1.0F) return;
         float factor = cir.getReturnValueF();
         BlockState feet = self.level().getBlockState(self.blockPosition());
 
@@ -41,12 +41,12 @@ public abstract class MixinEntityBlockSpeed {
         if (!wet && (feet.getBlock() instanceof SoulSandBlock
                 || self.level().getBlockState(BlockPos.containing(self.getX(), self.getY() - 0.5000001D, self.getZ()))
                         .getBlock() instanceof SoulSandBlock)) {
-            if (sized.isHuge()) cir.setReturnValue(Math.max(factor, 1.0F));
-            else if (sized.isTiny()) cir.setReturnValue(factor * 0.5F);
+            if (gulliver.common.Kinematics.huge(self)) cir.setReturnValue(Math.max(factor, 1.0F));
+            else if (gulliver.common.Kinematics.tiny(self)) cir.setReturnValue(factor * 0.5F);
             return;
         }
 
-        if (!sized.isExtraTiny()) return;
+        if (!gulliver.common.Kinematics.extraTiny(self)) return;
         float wade;
         if (feet.getBlock() instanceof SnowLayerBlock) {
             if (feet.getValue(SnowLayerBlock.LAYERS) <= 1) return;
@@ -56,7 +56,7 @@ public abstract class MixinEntityBlockSpeed {
         } else {
             return;
         }
-        cir.setReturnValue(factor * wade * sized.getSizeMultiplierRoot());
+        cir.setReturnValue(factor * wade * gulliver.common.Kinematics.root(self));
         if (self instanceof LivingEntity) ((IGulliverFlagsInternal) self).gulliver$setStruggling(true);
     }
 }

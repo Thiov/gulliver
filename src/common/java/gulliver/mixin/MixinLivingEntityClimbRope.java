@@ -68,7 +68,7 @@ public abstract class MixinLivingEntityClimbRope {
         Climb.Contact wall = Climb.probe(self, reach, false);
         if (!wall.solid) return; // already off the wall: nothing to hold back
         Vec3 dm = self.getDeltaMovement();
-        double cap = Climb.VANILLA_CLIMB * ((IResizeableEntity) self).getSizeMultiplierRoot();
+        double cap = Climb.VANILLA_CLIMB * gulliver.common.Kinematics.root(self);
         if (dm.y > cap + 1.0E-4D) {
             self.setDeltaMovement(dm.x, cap, dm.z);
         }

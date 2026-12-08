@@ -67,7 +67,7 @@ public abstract class MixinLivingEntityMovement {
     private void gulliver$scaleSprintBoost(CallbackInfo ci) {
         LivingEntity self = (LivingEntity) (Object) this;
         if (!self.isSprinting()) return;
-        float mov = ((IResizeableEntity) self).getSizeMovementMultiplier();
+        float mov = gulliver.common.Kinematics.movement(self);
         if (!(mov > 0.0F) || mov == 1.0F) return;
         Vec3 dm = self.getDeltaMovement();
         self.setDeltaMovement(gulliver$jumpStartX + (dm.x - gulliver$jumpStartX) * mov, dm.y,

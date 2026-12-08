@@ -291,7 +291,8 @@ public abstract class MixinEntity implements IResizeableEntity, IGulliverEntityI
      */
     @Inject(method = "maxUpStep", at = @At("RETURN"), cancellable = true)
     private void gulliver$scaleStepHeight(CallbackInfoReturnable<Float> cir) {
-        float m = getSizeMultiplier();
+        // Kinematic: the residual size inside a Scale Frame (gulliver.api.ScaleFrame).
+        float m = gulliver.common.Kinematics.size((Entity) (Object) this);
         if (m == 1.0F) return;
         // (shared with LivingEntity's own maxUpStep, MixinLivingEntityStep)
         cir.setReturnValue(gulliver.common.Movement.stepHeight(cir.getReturnValue(), m));
@@ -319,9 +320,10 @@ public abstract class MixinEntity implements IResizeableEntity, IGulliverEntityI
     @ModifyVariable(method = "moveRelative(FLnet/minecraft/world/phys/Vec3;)V",
                     at = @At("HEAD"), argsOnly = true, ordinal = 0)
     private float gulliver$scaleMoveSpeed(float amount) {
-        float m = getSizeMultiplier();
+        // Kinematic: the residual size inside a Scale Frame (gulliver.api.ScaleFrame).
+        float m = gulliver.common.Kinematics.size((Entity) (Object) this);
         if (m == 1.0F) return amount;
-        return amount * ((IResizeableEntity) this).getSizeMovementMultiplier();
+        return amount * gulliver.common.Kinematics.movement((Entity) (Object) this);
     }
 
     /**

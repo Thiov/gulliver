@@ -71,7 +71,7 @@ public abstract class MixinLivingEntityTinyMount {
 
         boolean jump = ((LivingEntityJumpAccessor) controller).gulliver$isJumping();
         // A bigger or smaller animal jumps in proportion (kept within sane bounds).
-        float scale = Mth.clamp(((IResizeableEntity) self).getSizeMultiplierRoot(), 0.5F, 2.0F);
+        float scale = Mth.clamp(gulliver.common.Kinematics.root(self), 0.5F, 2.0F);
         if (spec.hopper()) {
             gulliver$hop(self, riddenInput, jump, scale);
         } else if (jump) {

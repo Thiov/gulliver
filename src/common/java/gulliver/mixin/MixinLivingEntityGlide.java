@@ -51,7 +51,7 @@ public abstract class MixinLivingEntityGlide {
             gulliver.common.GulliverAdvancements.award(player, gulliver.common.GulliverAdvancements.PAPER_PLANE);
         }
 
-        float size = sized.getSizeMultiplier();
+        float size = gulliver.common.Kinematics.size(self);
         Vec3 dm = self.getDeltaMovement();
         double y = dm.y;
         double sink = Math.max(0.1D * size, GULLIVER$MIN_SINK);

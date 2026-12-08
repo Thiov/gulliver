@@ -63,8 +63,13 @@ public abstract class MixinLivingEntityTinyEffects {
     private void gulliver$tinyEffects(CallbackInfo ci) {
         LivingEntity self = (LivingEntity) (Object) this;
         IResizeableEntity sized = (IResizeableEntity) self;
-        float size = sized.getSizeMultiplier();
-        if (!(size > 0.0F && size < 1.0F)) return;
+        float real = sized.getSizeMultiplier();
+        if (!(real > 0.0F)) return;
+        // Kinematic parts (terminal velocity, updraft) use the residual size
+        // inside a Scale Frame (gulliver.api.ScaleFrame); rain drowning is a
+        // body rule and keeps the real size.
+        float size = gulliver.common.Kinematics.size(self);
+        if (!(real < 1.0F) && !(size > 0.0F && size < 1.0F)) return;
 
         // 1. Terminal velocity — smooth across the whole sub-1 bracket
         //    (no threshold pop at the isTiny boundary). Skip in fluids
@@ -72,7 +77,7 @@ public abstract class MixinLivingEntityTinyEffects {
         //    and during elytra flight (dive speed is the point of it).
         Vec3 dm0 = self.getDeltaMovement();
         double terminal = GULLIVER$VANILLA_TERMINAL * size;
-        if (dm0.y < -terminal
+        if (size < 1.0F && dm0.y < -terminal
                 && !self.isInWater() && !self.isInLava()
                 && !self.onClimbable() && !self.isFallFlying()) {
             // Ease toward terminal instead of hard-clamping — reads as
@@ -84,7 +89,7 @@ public abstract class MixinLivingEntityTinyEffects {
         if (!sized.isTiny()) return;
 
         // 2. Rising updraft — applies upward velocity from heat sources.
-        if (!((IResizeableLiving) self).isGliding()) {
+        if (gulliver.common.Kinematics.tiny(self) && !((IResizeableLiving) self).isGliding()) {
             double updraft = GulliverEnvoy.getRisingUpdraft(self);
             if (updraft > 0.0D) {
                 Vec3 m = self.getDeltaMovement();

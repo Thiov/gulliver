@@ -134,6 +134,7 @@ public final class SelfTest {
 
         SelfTestCore.run(level, failures);
         SelfTestMovement.run(level, failures);
+        SelfTestScaleFrame.run(level, failures);
         SelfTestExtras.run(level, failures);
         SelfTestCombat.run(level, failures);
         SelfTestCarry.run(level, failures);

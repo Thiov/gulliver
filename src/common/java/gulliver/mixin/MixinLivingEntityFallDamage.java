@@ -81,7 +81,7 @@ public abstract class MixinLivingEntityFallDamage {
         safe = Math.max(0.0F, (float) self.getAttributeValue(Attributes.SAFE_FALL_DISTANCE) - f1);
         //#endif
         float sizeroot = sized.getSizeMultiplierRoot();
-        float sh = self.maxUpStep();
+        float sh = gulliver.common.Kinematics.realStepHeight(self); // body rule: the real size's step, also inside a Scale Frame
         float threshold = (sizeroot >= 1.0F ? 3.0F : 0.125F + 2.875F * sizeroot) * (safe / 3.0F);
         float min = Math.max(sh * 1.5F, threshold);
 

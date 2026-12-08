@@ -33,7 +33,7 @@ public abstract class MixinLivingEntityStep {
 
     @Inject(method = "maxUpStep", at = @At("RETURN"), cancellable = true)
     private void gulliver$scaleStep(CallbackInfoReturnable<Float> cir) {
-        float m = ((IResizeableEntity) this).getSizeMultiplier();
+        float m = gulliver.common.Kinematics.size((net.minecraft.world.entity.Entity) (Object) this);
         if (m == 1.0F) return;
         cir.setReturnValue(Movement.stepHeight(cir.getReturnValue(), m));
     }

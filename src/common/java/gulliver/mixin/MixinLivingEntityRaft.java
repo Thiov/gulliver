@@ -42,7 +42,7 @@ public abstract class MixinLivingEntityRaft {
         IResizeableLiving sized = (IResizeableLiving) this;
         if (!sized.isRafting()) return;
 
-        float sizemult = sized.getSizeMultiplier();
+        float sizemult = gulliver.common.Kinematics.size(self);
         Vec3 dm = self.getDeltaMovement();
 
         // Splash particles when moving horizontally — kept verbatim

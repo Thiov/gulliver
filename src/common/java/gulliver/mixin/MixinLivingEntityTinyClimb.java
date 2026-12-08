@@ -46,7 +46,7 @@ public abstract class MixinLivingEntityTinyClimb {
         if (cir.getReturnValueZ()) return;
         LivingEntity self = (LivingEntity) (Object) this;
         IResizeableEntity sized = (IResizeableEntity) self;
-        if (!sized.isTiny() || !Climb.canClimb(self)) return;
+        if (!gulliver.common.Kinematics.tiny(self) || !Climb.canClimb(self)) return;
         // Soft-block climb is opt-in via shift (per user 4(338)): a tiny
         // walking past a dirt wall shouldn't pause to climb it. Slime-ball
         // ("sticky") climb stays automatic — that's the explicit-item path.
@@ -66,7 +66,7 @@ public abstract class MixinLivingEntityTinyClimb {
     private void gulliver$dampClimbSpeed(CallbackInfo ci) {
         LivingEntity self = (LivingEntity) (Object) this;
         IResizeableEntity sized = (IResizeableEntity) self;
-        if (!sized.isTiny() || !Climb.canClimb(self)) return;
+        if (!gulliver.common.Kinematics.tiny(self) || !Climb.canClimb(self)) return;
         // Match the onClimbable gate: soft-block path requires shift,
         // sticky-block path doesn't.
         boolean shifted = self.isShiftKeyDown();
@@ -84,7 +84,7 @@ public abstract class MixinLivingEntityTinyClimb {
         // 1.6.4 of.java:2574 verbatim:
         //   y *= ladderRate * 0.5 * sqrt(size) * (isSticky ? 0.5 : 1.0)
         // Expressed as a CAP on upward velocity.
-        float root = sized.getSizeMultiplierRoot();
+        float root = gulliver.common.Kinematics.root(self);
         float stickyFactor = sized.isSticky() ? 0.5F : 1.0F;
         if (dm.y > 0.0D) {
             double cap = 0.2D * effRate * 0.5D * root * stickyFactor;

@@ -844,7 +844,7 @@ public final class GulliverEnvoy {
 
         if (total > 0.0D) {
             total += total * 0.05D * RAND.nextGaussian();
-            return total * ((IResizeableEntity) entity).getSizeMultiplierRoot();
+            return total * Kinematics.root(entity);
         }
         return 0.0D;
     }

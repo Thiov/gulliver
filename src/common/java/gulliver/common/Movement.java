@@ -83,12 +83,13 @@ public final class Movement {
      */
     public static float scaledJump(LivingEntity self, float vanilla, float boost) {
         IResizeableEntity sized = (IResizeableEntity) self;
-        float size = sized.getSizeMultiplier();
+        // Kinematic: the residual size inside a Scale Frame (gulliver.api.ScaleFrame).
+        float size = Kinematics.size(self);
         if (!(size > 0.0F) || Float.isInfinite(size) || size == 1.0F) return vanilla;
 
-        float root = sized.getSizeMultiplierRoot();
+        float root = Kinematics.root(self);
         float y = 0.375F + (size <= 1.0F ? size : root) * 0.045F;
-        boolean tiny = sized.isTiny();
+        boolean tiny = Kinematics.tiny(self);
         if (sized.isWeighted() || (tiny && sized.isSticky())) {
             y *= root;
         } else if (size > 1.0F) {
