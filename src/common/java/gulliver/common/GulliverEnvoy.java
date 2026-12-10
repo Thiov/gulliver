@@ -1088,7 +1088,10 @@ public final class GulliverEnvoy {
                 && inRain;
         flags.gulliver$setCouldUseUmbrella(umbrella);
 
-        boolean glideable = isHolding(entity, GulliverEnvoy::isGlideableItem);
+        // Paper glides while it is bigger than its holder (a normal sheet for a tiny; an addon's 1/8 sheet
+        // in a 1/8 hand is no glider): gulliver.api.ItemScale, size 1 without an addon.
+        float holderSize = sized.getSizeMultiplier();
+        boolean glideable = isHolding(entity, s -> isGlideableItem(s) && gulliver.api.ItemScale.size(s) > holderSize);
         boolean canGlide = sized.isTiny()
                 && isMovingFreely(entity)
                 && !onLadder && !entity.isShiftKeyDown()
