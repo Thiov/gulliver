@@ -5,6 +5,7 @@
 ### For other mods
 
 - **Scale Frame API** (`gulliver.api.ScaleFrame`): a mod that simulates a resized body in a scaled coordinate frame (Lilliput Unbound moves a 1/8 body as a full-size body in a world 8 times larger) installs a provider with `ScaleFrame.setProvider(entity -> scale)`. While a frame is active for a body, Gulliver's movement rules use the residual size `size / frameScale` (`ScaleFrame.residualSize(entity)`), so the body isn't scaled twice: walk, fly and swim speed, the sprint-jump boost, jump power, step height, the terminal fall speed of small bodies, tiny wall climbing and rope climbing, gliding, rafting, updrafts, the soul sand, snow and carpet speed factors and a ridden small animal's hop. Everything about the body itself keeps the real size: dimensions, damage dealt and taken, fall damage and its threshold, knockback, pushing, health, hunger, reach, carrying, trampling, breath, sounds and rendering. Gulliver has no size-proportional movement attribute modifiers (its size modifiers are reach, health and armor), so nothing stays on the entity that would scale inside a frame. Without a provider nothing changes.
+- **Item Scale API** (`gulliver.api.ItemScale`): a mod with items of other sizes (Lilliput Unbound's 1/8 or 2x items) installs a provider with `ItemScale.setProvider(stack -> size)`. Paper then glides a tiny only while the sheet is bigger than its holder: a normal sheet carries a 1/8 player as always, a 1/8 sheet in a 1/8 hand does not. Without a provider every item is size 1 and nothing changes.
 
 ### Compatibility
 
