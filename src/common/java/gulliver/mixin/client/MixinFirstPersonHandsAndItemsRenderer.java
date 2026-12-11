@@ -1,6 +1,8 @@
 //#if MC >= 26.3
 package gulliver.mixin.client;
 
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.mojang.blaze3d.vertex.PoseStack;
 import gulliver.api.IResizeableLiving;
 import gulliver.client.VisualSize;
@@ -14,7 +16,6 @@ import net.minecraft.client.renderer.state.level.PlayerRenderState;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
@@ -49,12 +50,14 @@ public abstract class MixinFirstPersonHandsAndItemsRenderer {
         }
     }
 
-    @Redirect(method = "submitArmWithItem",
+    /** A wrap, not a @Redirect, so other mods drawing first-person items chain with it (#38). */
+    @WrapOperation(method = "submitArmWithItem",
             at = @At(value = "INVOKE",
                     target = "Lnet/minecraft/client/renderer/item/ItemStackRenderState;submit(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;III)V"),
             require = 0)
     private void gulliver$firstPersonItem(ItemStackRenderState item, PoseStack pose,
-                                           SubmitNodeCollector buf, int light, int overlay, int seed) {
+                                           SubmitNodeCollector buf, int light, int overlay, int seed,
+                                           Operation<Void> submit) {
         LocalPlayer player = Minecraft.getInstance().player;
         if (player != null) {
             IResizeableLiving sized = (IResizeableLiving) player;
@@ -71,7 +74,7 @@ public abstract class MixinFirstPersonHandsAndItemsRenderer {
                 pose.scale(scale, scale, scale);
             }
         }
-        item.submit(pose, buf, light, overlay, seed);
+        submit.call(item, pose, buf, light, overlay, seed);
     }
 
     /**

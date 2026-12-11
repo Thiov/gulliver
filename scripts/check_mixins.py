@@ -8,7 +8,7 @@ For every mixin class in a preprocessed source tree:
   - INVOKE / FIELD targets exist on the owner or one of its supertypes;
   - @Shadow methods and fields and @Accessor fields exist;
   - handler signatures fit the target: @Inject arguments and
-    CallbackInfo/CallbackInfoReturnable, @Redirect and @ModifyArg against
+    CallbackInfo/CallbackInfoReturnable, @Redirect, @WrapOperation and @ModifyArg against
     the invoked method, @ModifyVariable(argsOnly) ordinals and indices,
     @ModifyConstant constants actually present in the target's bytecode.
 
@@ -340,7 +340,7 @@ def arg_slots(desc, static):
 
 problems = []
 checked = 0
-INJECTORS = r"@(Inject|Redirect|ModifyArg|ModifyVariable|ModifyConstant)\s*\("
+INJECTORS = r"@(Inject|Redirect|WrapOperation|ModifyArg|ModifyVariable|ModifyConstant)\s*\("
 
 for root, _, files in os.walk(os.path.join(src, "gulliver", "mixin")):
     for f in sorted(files):
@@ -472,6 +472,25 @@ for root, _, files in os.walk(os.path.join(src, "gulliver", "mixin")):
                 if not ok:
                     bad(f"{where}: arguments {pre} + {'CallbackInfoReturnable' if cir else 'CallbackInfo'} "
                         f"fit none of {[d for _, _, d, _ in cands]}")
+
+            elif kind == "WrapOperation":
+                t = re.search(r'target\s*=\s*"L([^;"]+);([^"(:]+)(\([^"]*)"', ann)
+                if not t:
+                    continue
+                owner, iname, idesc = t.group(1).replace("/", "."), t.group(2), t.group(3)
+                found = find_method(owner, iname, idesc)
+                if not found:
+                    continue  # reported above
+                iparams, iret = split_desc(idesc)
+                op = next((k for k, p in enumerate(h["params"]) if strip_generics(p).split(".")[-1] == "Operation"), None)
+                if op is None:
+                    bad(f"{where}: no Operation parameter")
+                    continue
+                got = h["descs"][:op] if found[1] else h["descs"][1:op]
+                if got != iparams:
+                    bad(f"{where}: arguments {got} before the Operation are not {iname}{idesc}")
+                if h["ret_desc"] != iret:
+                    bad(f"{where}: returns {h['ret_desc']}, {iname} returns {iret}")
 
             elif kind in ("Redirect", "ModifyArg"):
                 t = re.search(r'target\s*=\s*"L([^;"]+);([^"(:]+)(\([^"]*)"', ann)
