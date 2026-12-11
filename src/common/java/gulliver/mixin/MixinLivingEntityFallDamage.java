@@ -101,7 +101,13 @@ public abstract class MixinLivingEntityFallDamage {
         // Giant scaling now MILDLY exceeds vanilla. Combined with their
         // larger MAX_HEALTH (size 8 = 160 hp), 7 hp is ~4% of HP, less
         // dangerous than vanilla 7/20 = 35%.
-        float factor = size <= 1.0F ? size * size : (float) Math.sqrt(size);
+        //
+        // general.classicSmallFalls (#25, off by default) brings back the
+        // 1.6.4 rule for small bodies, verified against of.doLivingFall:
+        // sizeroot as the factor and the damage rounded up, so a 1/8 tiny
+        // takes a heart from any fall past its 1.14-block threshold.
+        boolean classic = size < 1.0F && gulliver.common.GulliverConfig.INSTANCE.general.classicSmallFalls;
+        float factor = classic ? sizeroot : size <= 1.0F ? size * size : (float) Math.sqrt(size);
         double damageBlocks = (fallDistance - min - f1) * factor;
         if (damageBlocks <= 0.0D) {
             cir.setReturnValue(0);
@@ -112,6 +118,7 @@ public abstract class MixinLivingEntityFallDamage {
         //#else
         //$$ double fallMult = 1.0D;
         //#endif
-        cir.setReturnValue(Mth.floor(damageBlocks * multiplier * fallMult));
+        double damage = damageBlocks * multiplier * fallMult;
+        cir.setReturnValue(classic ? Mth.ceil(damage) : Mth.floor(damage));
     }
 }

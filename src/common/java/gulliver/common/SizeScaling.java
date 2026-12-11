@@ -93,4 +93,17 @@ public final class SizeScaling {
         if (size == 1.0F || !(size > 0.0F)) return 1.0F;
         return Math.max(1.0F / 32.0F, Math.min(32.0F, 1.0F / size));
     }
+
+    /**
+     * Whether spines can't hurt this body (#41): a living body at least
+     * general.prickProofSize (0 = off) is immune to cactus and sweet berry
+     * bush damage. Fire, lava and magma are other damage types and still hurt.
+     */
+    public static boolean prickProof(Object body, net.minecraft.world.damagesource.DamageSource source) {
+        double min = GulliverConfig.INSTANCE.general.prickProofSize;
+        if (!(min > 0.0D) || !(body instanceof net.minecraft.world.entity.LivingEntity)) return false;
+        if (!source.is(net.minecraft.world.damagesource.DamageTypes.CACTUS)
+                && !source.is(net.minecraft.world.damagesource.DamageTypes.SWEET_BERRY_BUSH)) return false;
+        return ((gulliver.api.IResizeableEntity) body).getSizeMultiplier() >= min - 1.0E-4D;
+    }
 }

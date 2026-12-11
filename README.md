@@ -82,7 +82,7 @@ In game: **Mods → Gulliver → Config** on NeoForge and Forge, or the settings
 
 Everything is stored in `config/gulliver.json` (reload with `/gulliver reload`):
 
-- `general`: size limits (`minEntitySize`/`maxEntitySize`, default 0.125 and 8, allowed 1/32 to 32; outside 1/8–8 is experimental), `enableDyeResizing`, `enableKarmaMode` (reset size on death), `fishingRodGrapple` and `grappleMaxSize` (default 0.3, i.e. tiny), `trampleSizeRatio` (default 0.4, 0 disables trampling), `trampleDamage` (0 to 10, default 1), `breathGust`, `breathGustMinSize` (default 4, 0 lets anyone), `giantAppetite`.
+- `general`: size limits (`minEntitySize`/`maxEntitySize`, default 0.125 and 8, allowed 1/32 to 32; outside 1/8–8 is experimental), `enableDyeResizing`, `enableKarmaMode` (reset size on death), `fishingRodGrapple` and `grappleMaxSize` (default 0.3, i.e. tiny), `trampleSizeRatio` (default 0.4, 0 disables trampling), `trampleDamage` (0 to 10, default 1), `breathGust`, `breathGustMinSize` (default 4, 0 lets anyone), `giantAppetite`, `prickProofSize` (from this size cactus and sweet berry bushes can't hurt, default 4, 0 turns it off), `classicSmallFalls` (small bodies hurt by short falls as in the 1.6.4 mod, default off).
 - `spawnSize`: starting sizes for players, animals, monsters, villagers, and per-entity overrides. Accepts plain sizes (`"0.5"`), ranges (`"0.5-2"`), sets (`"0.5,1,2"`) and heights (`"5'9\""`, `"120cm"`).
 - `sizeLimit`: minimum and maximum sizes per class and per entity.
 - `client.screenShake` (0 to 1, also follows vanilla's Damage Tilt and Distortion Effects), `client.smoothResize`, `client.sizeReadout`.

@@ -228,6 +228,7 @@ public final class GulliverConfig {
         g.trampleSizeRatio = ratioValue(g.trampleSizeRatio, 0.4D, "general.trampleSizeRatio", fixes);
         g.trampleDamage = sizeValue(g.trampleDamage, 1.0D, 0.0D, MAX_TRAMPLE_DAMAGE, "general.trampleDamage", fixes);
         g.breathGustMinSize = sizeValue(g.breathGustMinSize, GiantBossBars.MIN_SIZE, 0.0D, MAX_SIZE, "general.breathGustMinSize", fixes);
+        g.prickProofSize = sizeValue(g.prickProofSize, GiantBossBars.MIN_SIZE, 0.0D, MAX_SIZE, "general.prickProofSize", fixes);
         g.soundVolumeScaling = sizeValue(g.soundVolumeScaling, 1.0D, 0.0D, MAX_SOUND_SCALING, "general.soundVolumeScaling", fixes);
 
         SizeLimit l = sizeLimit;
@@ -527,6 +528,17 @@ public final class GulliverConfig {
         public boolean breathGust = true;
         /** How big a player must be to blow a breath gust: by default the size giant boss bars start at; 0 lets anyone. */
         public double breathGustMinSize = GiantBossBars.MIN_SIZE;
+        /**
+         * From this size up cactus and sweet berry bushes can't hurt a body
+         * (#41; fire, lava and magma still do). By default the size giant
+         * boss bars start at; 0 turns it off.
+         */
+        public double prickProofSize = GiantBossBars.MIN_SIZE;
+        /**
+         * Small bodies take fall damage from short falls as in the original
+         * 1.6.4 mod (#25): a tiny is hurt from little more than a block.
+         */
+        public boolean classicSmallFalls = false;
         /** Giants (size 2+) eat creatures a quarter of their size: players by hand, hostile mobs in a fight. */
         public boolean giantAppetite = true;
         /** Mob loot grows with the mob's size (a giant cow drops more beef). */
