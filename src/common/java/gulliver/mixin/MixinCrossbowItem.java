@@ -36,7 +36,7 @@ public abstract class MixinCrossbowItem {
     @Inject(method = "getChargeDuration", at = @At("RETURN"), cancellable = true)
     private static void gulliver$scaleChargeDuration(ItemStack stack, LivingEntity entity,
                                                       CallbackInfoReturnable<Integer> cir) {
-        float size = ((IResizeableEntity) entity).getSizeMultiplier();
+        float size = gulliver.common.GulliverEnvoy.sizeNextTo(entity, stack);
         if (size == 1.0F) return;
         cir.setReturnValue(SizeScaling.scaledTicks(cir.getReturnValueI(), size));
     }

@@ -31,7 +31,7 @@
 //$$     private int gulliver$scaleReleaseCharge(CrossbowItem item, ItemStack stack, ItemStack stack2, Level level,
 //$$                                              LivingEntity user, int remaining) {
 //$$         int duration = item.getUseDuration(stack);
-//$$         float size = ((IResizeableEntity) user).getSizeMultiplier();
+//$$         float size = gulliver.common.GulliverEnvoy.sizeNextTo(user, stack);
 //$$         if (size == 1.0F) return duration;
 //$$         float factor = SizeScaling.chargeFactor(size, CrossbowItem.getChargeDuration(stack));
 //$$         return remaining + Math.round((duration - remaining) * factor);
@@ -43,7 +43,7 @@
 //$$     private int gulliver$scaleLoadingProgress(ItemStack stack, Level level, LivingEntity user, ItemStack stack2,
 //$$                                                int remaining) {
 //$$         int duration = stack.getUseDuration();
-//$$         float size = ((IResizeableEntity) user).getSizeMultiplier();
+//$$         float size = gulliver.common.GulliverEnvoy.sizeNextTo(user, stack);
 //$$         if (size == 1.0F) return duration;
 //$$         float factor = SizeScaling.chargeFactor(size, CrossbowItem.getChargeDuration(stack));
 //$$         return remaining + Math.round((duration - remaining) * factor);

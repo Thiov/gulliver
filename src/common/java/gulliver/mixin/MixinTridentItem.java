@@ -43,7 +43,7 @@ public abstract class MixinTridentItem {
                                            ItemStack stack2, Level level, LivingEntity user,
                                            int remaining) {
         int duration = item.getUseDuration(stack, entity);
-        float size = ((IResizeableEntity) entity).getSizeMultiplier();
+        float size = gulliver.common.GulliverEnvoy.sizeNextTo(entity, stack);
         if (size == 1.0F) return duration;
         int held = duration - remaining;
         return remaining + Math.round(held * SizeScaling.chargeFactor(size, 10));
@@ -55,7 +55,7 @@ public abstract class MixinTridentItem {
     //$$ private int gulliver$scaleThrowCharge(TridentItem item, ItemStack stack, ItemStack stack2, Level level,
     //$$                                   LivingEntity user, int remaining) {
     //$$     int duration = item.getUseDuration(stack);
-    //$$     float size = ((IResizeableEntity) user).getSizeMultiplier();
+    //$$     float size = gulliver.common.GulliverEnvoy.sizeNextTo(user, stack);
     //$$     if (size == 1.0F) return duration;
     //$$     return remaining + Math.round((duration - remaining) * SizeScaling.chargeFactor(size, 10));
     //$$ }

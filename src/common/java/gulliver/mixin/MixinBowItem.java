@@ -25,6 +25,11 @@ import org.spongepowered.asm.mixin.injection.Redirect;
  *   vanilla    → 20 ticks (1 s)
  *   size 4     → 5 ticks (instant snap-shot)
  *
+ * The size is the holder's next to the bow (GulliverEnvoy.sizeNextTo,
+ * gulliver.api.ItemScale): the holder's own size for a normal bow, 1 for
+ * a 1/8 body drawing a 1/8 bow of an addon that scales items, which then
+ * draws like vanilla. Crossbows and tridents read it the same way.
+ *
  * The draw time stays between 4 ticks and 8x vanilla whatever the size
  * (SizeScaling.chargeFactor), so the 1/32..32 range neither freezes a
  * tiny's bow nor makes a giant's fire in the same tick.
@@ -44,7 +49,7 @@ public abstract class MixinBowItem {
                                           ItemStack stack2, Level level, LivingEntity user,
                                           int remaining) {
         int duration = item.getUseDuration(stack, entity);
-        float size = ((IResizeableEntity) entity).getSizeMultiplier();
+        float size = gulliver.common.GulliverEnvoy.sizeNextTo(entity, stack);
         if (size == 1.0F) return duration;
         // charge = returned - remaining; we want charge' = heldTicks * factor
         // where heldTicks = duration - remaining. So return
@@ -59,7 +64,7 @@ public abstract class MixinBowItem {
     //$$ private int gulliver$scaleDrawCharge(BowItem item, ItemStack stack, ItemStack stack2, Level level,
     //$$                                   LivingEntity user, int remaining) {
     //$$     int duration = item.getUseDuration(stack);
-    //$$     float size = ((IResizeableEntity) user).getSizeMultiplier();
+    //$$     float size = gulliver.common.GulliverEnvoy.sizeNextTo(user, stack);
     //$$     if (size == 1.0F) return duration;
     //$$     return remaining + Math.round((duration - remaining) * SizeScaling.chargeFactor(size, 20));
     //$$ }
