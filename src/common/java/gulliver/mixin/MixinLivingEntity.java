@@ -133,7 +133,9 @@ public abstract class MixinLivingEntity implements IResizeableLiving,
     public boolean isSticky() {
         LivingEntity self = (LivingEntity) (Object) this;
         if (!isTiny()) return false;
-        if (GulliverEnvoy.isHolding(self, net.minecraft.world.item.Items.SLIME_BALL)) return true;
+        // A slime ball the body can hold at all (gulliver.api.ItemScale).
+        if (GulliverEnvoy.isHolding(self, st -> st.is(net.minecraft.world.item.Items.SLIME_BALL)
+                && gulliver.api.ItemScale.canHold(self, st))) return true;
         if (GulliverEnvoy.alongStickySurface(self)) return true;
         return !self.level().getEntitiesOfClass(
                 net.minecraft.world.entity.monster.cubemob.Slime.class,

@@ -535,8 +535,9 @@ public final class GulliverEnvoy {
         //#endif
     }
 
+    /** Something pointy in either hand, that the body can hold at all (gulliver.api.ItemScale). */
     public static boolean holdingPointyItem(LivingEntity living) {
-        return isItemPointy(living.getMainHandItem()) || isItemPointy(living.getOffhandItem());
+        return isHolding(living, s -> isItemPointy(s) && gulliver.api.ItemScale.canHold(living, s));
     }
 
     /**
@@ -973,12 +974,50 @@ public final class GulliverEnvoy {
      * 1.6.4 isHoldingStringOrLeash (GulliverEnvoy.java line 634-637):
      *   tiny holding string OR (medium-sized non-huge holding lead).
      * Used as a climb-rope predicate (mechanic reconstructed in 4(159)).
+     * Read next to the item (gulliver.api.ItemScale): see {@link #isRopeFor}.
      */
     public static boolean isHoldingStringOrLeash(net.minecraft.world.entity.LivingEntity entity) {
-        IResizeableEntity sized = (IResizeableEntity) entity;
-        if (sized.isTiny()) return isHolding(entity, net.minecraft.world.item.Items.STRING);
-        if (!sized.isHuge()) return isHolding(entity, net.minecraft.world.item.Items.LEAD);
-        return false;
+        return isHolding(entity, s -> isRopeFor(entity, s));
+    }
+
+    // ---- the tiny tools, read next to the item (gulliver.api.ItemScale) ----
+
+    /**
+     * The holder's size next to the item: its size divided by the item's
+     * (ItemScale.size, 1 without an addon), so the holder's own size for a
+     * normal item. The tiny tools work when this is small, as it is for a
+     * tiny holding a normal item.
+     */
+    public static float sizeNextTo(net.minecraft.world.entity.LivingEntity holder, ItemStack stack) {
+        return ((IResizeableEntity) holder).getSizeMultiplier() / gulliver.api.ItemScale.size(stack);
+    }
+
+    /** Paper the holder glides on: holdable, and the holder tiny next to it (below 0.3, as isTiny). */
+    public static boolean isGliderFor(net.minecraft.world.entity.LivingEntity holder, ItemStack stack) {
+        return isGlideableItem(stack) && gulliver.api.ItemScale.canHold(holder, stack) && sizeNextTo(holder, stack) < 0.3F;
+    }
+
+    /** A lily pad the holder rafts on: holdable, and the holder tiny next to it. */
+    public static boolean isRaftFor(net.minecraft.world.entity.LivingEntity holder, ItemStack stack) {
+        return stack.is(Items.LILY_PAD) && gulliver.api.ItemScale.canHold(holder, stack) && sizeNextTo(holder, stack) < 0.3F;
+    }
+
+    /** A lily pad the holder shelters under: holdable, and the holder at most half its size. */
+    public static boolean isUmbrellaFor(net.minecraft.world.entity.LivingEntity holder, ItemStack stack) {
+        return isItemUmbrella(stack) && gulliver.api.ItemScale.canHold(holder, stack) && sizeNextTo(holder, stack) <= 0.5F;
+    }
+
+    /**
+     * A climbing rope: string while the holder is tiny next to it, a lead
+     * from there up to huge (2.4). Without an addon that is the 1.6.4 rule:
+     * tinies climb string, bodies from 0.3 to 2.4 a lead.
+     */
+    public static boolean isRopeFor(net.minecraft.world.entity.LivingEntity holder, ItemStack stack) {
+        boolean string = stack.is(Items.STRING);
+        if (!string && !stack.is(Items.LEAD)) return false;
+        if (!gulliver.api.ItemScale.canHold(holder, stack)) return false;
+        float next = sizeNextTo(holder, stack);
+        return string ? next < 0.3F : next >= 0.3F && next < 2.4F;
     }
 
     // ---- held-item helpers: every tiny tool works from either hand ----
@@ -1043,11 +1082,14 @@ public final class GulliverEnvoy {
      */
     public static void updateResizingFlags(net.minecraft.world.entity.LivingEntity entity,
                                             gulliver.access.IGulliverFlagsInternal flags) {
-        IResizeableEntity sized = (IResizeableEntity) entity;
-        // Every feel-flag needs size <= 0.5 (umbrella) or tiny (raft,
-        // glide). This runs for every living entity every tick, so skip
-        // the rain / water / plant probes for everything bigger.
-        if (sized.getSizeMultiplier() > 0.5F) {
+        // Every feel-flag needs its item in hand, with the holder at most
+        // half its size (umbrella) or tiny next to it (raft, glide). This
+        // runs for every living entity every tick, so skip the rain / water
+        // / plant probes when no hand holds such an item.
+        boolean raftItem = isHolding(entity, s -> isRaftFor(entity, s));
+        boolean umbrellaItem = isHolding(entity, s -> isUmbrellaFor(entity, s));
+        boolean glideItem = isHolding(entity, s -> isGliderFor(entity, s));
+        if (!raftItem && !umbrellaItem && !glideItem) {
             flags.gulliver$setRaftingFlag(false);
             flags.gulliver$setCouldUseUmbrella(false);
             flags.gulliver$setGlidingFlag(false);
@@ -1074,29 +1116,23 @@ public final class GulliverEnvoy {
         // a solid surface, and forcing rafting=true here would teleport
         // them down to the water-surface line beneath the platform.
         boolean closeAboveOrInWater = entity.isInWater() || isOverWaterShortRange(entity);
-        boolean rafting = sized.isTiny() && isMovingFreely(entity)
+        boolean rafting = raftItem && isMovingFreely(entity)
                 && !onLadder && !entity.isShiftKeyDown()
                 && !entity.onGround()
-                && isHolding(entity, net.minecraft.world.item.Items.LILY_PAD)
                 && closeAboveOrInWater;
         flags.gulliver$setRaftingFlag(rafting);
 
-        boolean umbrella = !onLadder && !rafting
-                && sized.getSizeMultiplier() <= 0.5F
+        boolean umbrella = umbrellaItem && !onLadder && !rafting
                 && !inWater
-                && isHolding(entity, GulliverEnvoy::isItemUmbrella)
                 && inRain;
         flags.gulliver$setCouldUseUmbrella(umbrella);
 
-        // Paper glides while it is bigger than its holder (a normal sheet for a tiny; an addon's 1/8 sheet
-        // in a 1/8 hand is no glider): gulliver.api.ItemScale, size 1 without an addon.
-        float holderSize = sized.getSizeMultiplier();
-        boolean glideable = isHolding(entity, s -> isGlideableItem(s) && gulliver.api.ItemScale.size(s) > holderSize);
-        boolean canGlide = sized.isTiny()
+        // Paper glides while its holder is tiny next to it (a normal sheet for a tiny; an addon's 1/4 sheet
+        // in a 1/8 hand is no glider): gulliver.api.ItemScale, the holder's own size without an addon.
+        boolean canGlide = glideItem
                 && isMovingFreely(entity)
                 && !onLadder && !entity.isShiftKeyDown()
-                && !inWater && !inRain
-                && glideable;
+                && !inWater && !inRain;
         // 1.6.4 also gates on airborne (entity.fallDistance > 0 OR not onGround);
         // we check onGround so newly-jumped tinies start gliding immediately.
         canGlide = canGlide && !entity.onGround();

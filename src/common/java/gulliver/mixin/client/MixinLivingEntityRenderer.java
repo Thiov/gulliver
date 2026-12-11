@@ -66,10 +66,10 @@ public abstract class MixinLivingEntityRenderer {
             g.gulliver$setEat(gulliver.client.EatPose.lift(entity, partialTick), gulliver.client.EatPose.bite(entity, partialTick));
             g.gulliver$setMobGrip(gulliver.client.EatPose.mobGrip(entity, partialTick));
             // Which arm holds the active prop (lily-pad raft/umbrella or
-            // glider paper) — either hand works.
-            g.gulliver$setPropArm(sized.isRafting() || sized.doesUmbrella()
-                    ? GulliverEnvoy.armHolding(entity, GulliverEnvoy::isItemUmbrella)
-                    : sized.isGliding() ? GulliverEnvoy.armHolding(entity, GulliverEnvoy::isGlideableItem) : null);
+            // glider paper) — either hand works, the one that qualifies.
+            g.gulliver$setPropArm(sized.isRafting() ? GulliverEnvoy.armHolding(entity, st -> GulliverEnvoy.isRaftFor(entity, st))
+                    : sized.doesUmbrella() ? GulliverEnvoy.armHolding(entity, st -> GulliverEnvoy.isUmbrellaFor(entity, st))
+                    : sized.isGliding() ? GulliverEnvoy.armHolding(entity, st -> GulliverEnvoy.isGliderFor(entity, st)) : null);
         }
         // 1.6.4 verbatim: NO walkAnimationPos compensation. The anim runs
         // at vanilla cycle frequency. Tiny moves slower in world units so

@@ -24,10 +24,9 @@ public final class PropRender {
 
     public static HumanoidArm propArm(LivingEntity entity) {
         IResizeableLiving sized = (IResizeableLiving) entity;
-        if (sized.isRafting() || sized.doesUmbrella()) {
-            return GulliverEnvoy.armHolding(entity, GulliverEnvoy::isItemUmbrella);
-        }
-        if (sized.isGliding()) return GulliverEnvoy.armHolding(entity, GulliverEnvoy::isGlideableItem);
+        if (sized.isRafting()) return GulliverEnvoy.armHolding(entity, st -> GulliverEnvoy.isRaftFor(entity, st));
+        if (sized.doesUmbrella()) return GulliverEnvoy.armHolding(entity, st -> GulliverEnvoy.isUmbrellaFor(entity, st));
+        if (sized.isGliding()) return GulliverEnvoy.armHolding(entity, st -> GulliverEnvoy.isGliderFor(entity, st));
         return null;
     }
 
