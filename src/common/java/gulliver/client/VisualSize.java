@@ -194,6 +194,18 @@ public final class VisualSize {
     }
 
     /**
+     * What an arrow or bee stinger stuck in a body of this size is scaled by
+     * inside the body's pose (#35): 1/size, so it keeps its own size on a
+     * giant. On a tiny that would bury the body under a full-size arrow, so
+     * there it grows at most to twice the body's proportion (its own size
+     * down to a half-size body, smaller than that below).
+     */
+    public static float stuckInBodyScale(float size) {
+        if (!(size > 0.0F) || Float.isInfinite(size) || size == 1.0F) return 1.0F;
+        return Math.min(1.0F / size, 2.0F);
+    }
+
+    /**
      * What a name tag is scaled by for a body drawn at this size: the size
      * itself (#22), so the tag keeps its proportion to the body at every
      * size, held to the size range.
