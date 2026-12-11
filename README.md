@@ -24,7 +24,7 @@ Download **Gulliver Unbound** from [CurseForge](https://www.curseforge.com/proje
 - **Movement**: walk speed, jump height, step height, and fall damage.
 - **Falling**: the smaller you are, the lower your terminal velocity, so long falls become a leaf-light drift while jumps stay snappy. Giants fall normally, but landing from a real height sets off a ground-shock that booms, kicks up dust, and knocks smaller creatures off their feet.
 - **Reach**: interaction range scales with size. Tinies get a bump when holding a tool. Better Combat's weapon swings reach as far as you do.
-- **Combat**: damage and knockback scale with the size gap. A much bigger mob often swings right over a tiny. Drawing a bow, cranking a crossbow, or winding up a trident takes longer the smaller you are.
+- **Combat**: damage and knockback scale with the size gap. A much bigger mob often swings right over a tiny. Drawing a bow, cranking a crossbow, or winding up a trident takes longer the smaller you are (next to the weapon: with an addon that scales items, a tiny draws a tiny bow like a normal player draws a normal one).
 - **Trampling**: anything walking over a creature well under half its size tramples it, so a normal zombie is a real danger to a quarter-size player. Giants also trample crops, trip pressure plates, and crack brittle floors. Sneak or crawl (vanilla, ParCool or Crawl) to step carefully and trample nothing; how hard a step hits is a setting.
 - **Mob AI**: mobs ignore prey far smaller than themselves, though spiders, silverfish, endermites, and bees will always hunt tinies.
 - **Creepers**: a creeper's blast grows and shrinks with it, from a size-1/8 pop to a size-16 crater.
@@ -119,6 +119,12 @@ Everything is stored in `config/gulliver.json` (reload with `/gulliver reload`):
 - `client.cinematicMinSize` / `client.cinematicMaxSize` (default 0.75 and 1.5): the sizes at which Cinematic Interactions, Cinematic Cookery and Cinematic Delight play their scenes (and Cinematic Belongings its chest scenes); outside them stations, pots and boards work as without those mods. Cinematic Belongings' own bag works at every size, scaled with you.
 
 Game rule `gulliver:size_griefing` (`gulliverSizeGriefing` before 1.21.11) turns off every size-based block breaking. Game rule `gulliver:starter_repick` (`gulliverStarterRepick` before 1.21.11) turns changing the starter size on and off per world, where `starterSize.allowRepick` allows it.
+
+## Lilliput Unbound and other addons
+
+[Lilliput Unbound](https://github.com/Thiov/lilliput-unbound) is Gulliver's building companion: blocks, fluids and items at 1/8 to 8 times their size, next to normal ones. Gulliver resizes you, Lilliput resizes the world around you, and the two work together (each also works alone).
+
+For mod developers (on main, in the next release): `gulliver.api.ScaleFrame` lets a mod that simulates a resized body in a scaled coordinate frame tell Gulliver about it, so the body isn't scaled twice; `gulliver.api.ItemScale` gives items a size, and Gulliver's tiny tools (paper, lily pads, string, slime balls, pointy things, bow, crossbow and trident draw times) then go by the holder's size next to the item. Without a provider nothing changes. Details in the [changelog](CHANGELOG.md). What the store pages should gain with that release: [docs/store/curseforge-next-release.md](docs/store/curseforge-next-release.md).
 
 ## Building
 
