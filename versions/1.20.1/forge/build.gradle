@@ -51,7 +51,7 @@ legacyForge {
 
 mixin {
     add sourceSets.main, 'gulliver.refmap.json'
-    config 'gulliver.mixins.json'
+    gulliverMixinConfigs.each { config it }
 }
 
 dependencies {
@@ -60,6 +60,6 @@ dependencies {
 
 jar {
     manifest {
-        attributes('MixinConfigs': 'gulliver.mixins.json')
+        attributes('MixinConfigs': gulliverMixinConfigs.join(','))
     }
 }

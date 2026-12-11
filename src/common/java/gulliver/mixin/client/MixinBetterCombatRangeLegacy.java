@@ -24,7 +24,7 @@
 //$$ @Mixin(targets = "net.bettercombat.client.collision.TargetFinder", remap = false)
 //$$ public abstract class MixinBetterCombatRangeLegacy {
 //$$
-//$$     @ModifyVariable(method = "findAttackTargetResult", at = @At("HEAD"), argsOnly = true, require = 0)
+//$$     @ModifyVariable(method = "findAttackTargetResult", at = @At("HEAD"), argsOnly = true, ordinal = 0, require = 0)
 //$$     private static double gulliver$scaleAttackRange(double attackRange) {
 //$$         var player = Minecraft.getInstance().player;
 //$$         if (player == null) return attackRange;

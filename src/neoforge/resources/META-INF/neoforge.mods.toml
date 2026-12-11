@@ -21,6 +21,10 @@ Resize yourself or other entities from 0.125x to 8x (configurable from 1/32x up 
 [[mixins]]
 config = "gulliver.mixins.json"
 
+# Mixins into other mods; not required, so a changed mod costs a warning, not the game.
+[[mixins]]
+config = "gulliver.compat.mixins.json"
+
 [[dependencies.gulliver]]
 modId = "neoforge"
 type = "required"

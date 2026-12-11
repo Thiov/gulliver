@@ -23,24 +23,17 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  * the world (chests, placed backpacks) still only play near normal size;
  * elsewhere the normal screen opens.
  * Pseudo: does nothing unless the mod is installed.
+ *
+ * Like every mixin into another mod it sits in gulliver.compat.mixins.json,
+ * which is not required (#36): if Belongings changes one of these methods,
+ * Mixin logs a warning and leaves the rest of this mixin out. The handlers
+ * are ordered so that whatever applied before a failure still fits
+ * together: the drawing first (it only scales once the camera hook has
+ * run), then the camera, then the scene check.
  */
 @Pseudo
 @Mixin(targets = "com.cinematicbelongings.scene.PersonalScene", remap = false)
 public abstract class MixinCinematicBelongingsSize {
-
-    /** "May this screen become a scene?" (its own check, e.g. not in combat). */
-    @Inject(method = "allowed", at = @At("HEAD"), cancellable = true, require = 0)
-    private static void gulliver$sceneAtThisSize(@Coerce Object target, LocalPlayer player,
-                                                 CallbackInfoReturnable<Boolean> cir) {
-        if (!BelongingsScale.allowed(target)) cir.setReturnValue(false);
-    }
-
-    /** The scene camera, moved out from the eye by the player's size. */
-    @Inject(method = "camera", at = @At("RETURN"), cancellable = true, require = 0)
-    private static void gulliver$cameraAtSize(Vec3 eye, float yaw, float pitch, CallbackInfoReturnable<Object> cir) {
-        Object scaled = BelongingsScale.camera(eye, cir.getReturnValue());
-        if (scaled != null) cir.setReturnValue(scaled);
-    }
 
     /** Everything the scene draws, that much bigger around the camera... */
     @Inject(method = "render", at = @At("HEAD"), require = 0)
@@ -57,9 +50,27 @@ public abstract class MixinCinematicBelongingsSize {
         pose.popPose();
     }
 
-    /** ... while its renderer measures from where the camera would be at normal size. */
-    @ModifyVariable(method = "render", at = @At("HEAD"), argsOnly = true, require = 0)
+    /**
+     * ... while its renderer measures from where the camera would be at
+     * normal size. An explicit ordinal: a render without a Vec3 argument has
+     * nothing to modify instead of failing to load (#36).
+     */
+    @ModifyVariable(method = "render", at = @At("HEAD"), argsOnly = true, ordinal = 0, require = 0)
     private static Vec3 gulliver$normalCamera(Vec3 camera) {
         return BelongingsScale.normalCamera(camera);
+    }
+
+    /** The scene camera, moved out from the eye by the player's size. */
+    @Inject(method = "camera", at = @At("RETURN"), cancellable = true, require = 0)
+    private static void gulliver$cameraAtSize(Vec3 eye, float yaw, float pitch, CallbackInfoReturnable<Object> cir) {
+        Object scaled = BelongingsScale.camera(eye, cir.getReturnValue());
+        if (scaled != null) cir.setReturnValue(scaled);
+    }
+
+    /** "May this screen become a scene?" (its own check, e.g. not in combat). */
+    @Inject(method = "allowed", at = @At("HEAD"), cancellable = true, require = 0)
+    private static void gulliver$sceneAtThisSize(@Coerce Object target, LocalPlayer player,
+                                                 CallbackInfoReturnable<Boolean> cir) {
+        if (!BelongingsScale.allowed(target)) cir.setReturnValue(false);
     }
 }

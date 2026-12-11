@@ -341,34 +341,48 @@ def preprocess = tasks.register('gulliverPreprocess') {
         copyTree(javaRoots, javaOut, true)
         copyTree(resRoots, resOut, false)
 
-        // Generate gulliver.mixins.json from the mixin classes that exist
-        // for this target (a file counts when an uncommented @Mixin remains).
+        // Generate the mixin configs from the mixin classes that exist for
+        // this target (a file counts when an uncommented @Mixin remains).
+        // Mixins into other mods (@Pseudo) go into gulliver.compat.mixins.json,
+        // which is not required: when such a mod changes a method Gulliver
+        // hooks, Mixin logs a warning and leaves that one mixin out instead
+        // of stopping the game (#36). Everything else must apply.
         def mixinDir = new File(javaOut, 'gulliver/mixin')
         def common = []
         def client = []
+        def compatCommon = []
+        def compatClient = []
         if (mixinDir.exists()) {
             mixinDir.eachFileRecurse(groovy.io.FileType.FILES) { File f ->
                 if (!f.name.endsWith('.java')) return
-                boolean live = f.readLines('UTF-8').any { it ==~ /^\s*@Mixin\b.*/ }
+                def lines = f.readLines('UTF-8')
+                boolean live = lines.any { it ==~ /^\s*@Mixin\b.*/ }
                 if (!live) return
+                boolean pseudo = lines.any { it ==~ /^\s*@Pseudo\b.*/ }
                 def rel = mixinDir.toPath().relativize(f.toPath()).toString()
                 def name = rel.substring(0, rel.length() - 5).replace(File.separator, '.')
-                (name.startsWith('client.') ? client : common) << name
+                boolean isClient = name.startsWith('client.')
+                if (pseudo) (isClient ? compatClient : compatCommon) << name
+                else (isClient ? client : common) << name
             }
         }
-        common.sort()
-        client.sort()
-        def json = [
-                required          : true,
-                'package'         : 'gulliver.mixin',
-                compatibilityLevel: javaLevel,
-                minVersion        : '0.8',
-        ]
-        if (refmapName) json.refmap = refmapName
-        json.mixins = common
-        json.client = client
-        json.injectors = [defaultRequire: 1]
-        new File(resOut, 'gulliver.mixins.json').setText(groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(json)), 'UTF-8')
+        def writeConfig = { String file, boolean required, int defaultRequire, List mixins, List clientMixins ->
+            mixins.sort()
+            clientMixins.sort()
+            def json = [
+                    required          : required,
+                    'package'         : 'gulliver.mixin',
+                    compatibilityLevel: javaLevel,
+                    minVersion        : '0.8',
+            ]
+            if (refmapName) json.refmap = refmapName
+            json.mixins = mixins
+            json.client = clientMixins
+            json.injectors = [defaultRequire: defaultRequire]
+            new File(resOut, file).setText(groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(json)), 'UTF-8')
+        }
+        writeConfig('gulliver.mixins.json', true, 1, common, client)
+        writeConfig('gulliver.compat.mixins.json', false, 0, compatCommon, compatClient)
     }
 }
 
@@ -389,6 +403,9 @@ tasks.withType(JavaCompile).configureEach {
 }
 
 ext.gulliverPreprocess = preprocess
+// Every mixin config the jar carries (the loader metadata and the Forge
+// manifests and dev runs list them all).
+ext.gulliverMixinConfigs = ['gulliver.mixins.json', 'gulliver.compat.mixins.json']
 
 // Production smoke test (Fabric only): `prodServer` installs a real Fabric
 // server and runs the built jar on it with the self-test enabled, so the
