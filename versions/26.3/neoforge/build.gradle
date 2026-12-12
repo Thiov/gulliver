@@ -42,3 +42,10 @@ neoForge {
         }
     }
 }
+
+// Minecraft 26.3 ships lwjgl-freetype 3.4.3-mojang-2.15.0 on every OS (its version JSON), and NeoForm asks for
+// exactly that, but FancyModLoader's LWJGL BOM asks for 3.4.3, which Gradle orders above the Mojang build: a fresh
+// resolution on Linux (CI without a warm cache) then finds no version that satisfies both. Pin Minecraft's own.
+configurations.configureEach {
+    resolutionStrategy.force 'org.lwjgl:lwjgl-freetype:3.4.3-mojang-2.15.0'
+}
