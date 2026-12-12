@@ -120,11 +120,9 @@ Everything is stored in `config/gulliver.json` (reload with `/gulliver reload`):
 
 Game rule `gulliver:size_griefing` (`gulliverSizeGriefing` before 1.21.11) turns off every size-based block breaking. Game rule `gulliver:starter_repick` (`gulliverStarterRepick` before 1.21.11) turns changing the starter size on and off per world, where `starterSize.allowRepick` allows it.
 
-## Lilliput Unbound and other addons
+## For addon developers
 
-[Lilliput Unbound](https://github.com/Thiov/lilliput-unbound) is Gulliver's building companion: blocks, fluids and items at 1/8 to 8 times their size, next to normal ones. Gulliver resizes you, Lilliput resizes the world around you, and the two work together (each also works alone).
-
-For mod developers (on main, in the next release): `gulliver.api.ScaleFrame` lets a mod that simulates a resized body in a scaled coordinate frame tell Gulliver about it, so the body isn't scaled twice; `gulliver.api.ItemScale` gives items a size, and Gulliver's tiny tools (paper, lily pads, string, slime balls, pointy things, bow, crossbow and trident draw times) then go by the holder's size next to the item. Without a provider nothing changes. Details in the [changelog](CHANGELOG.md). What the store pages should gain with that release: [docs/store/curseforge-next-release.md](docs/store/curseforge-next-release.md).
+`gulliver.api.ScaleFrame` lets a mod that simulates a resized body in a scaled coordinate frame tell Gulliver about it, so the body isn't scaled twice; `gulliver.api.ItemScale` gives items a size, and Gulliver's tiny tools (paper, lily pads, string, slime balls, pointy things, bow, crossbow and trident draw times) then go by the holder's size next to the item. Without a provider nothing changes. Details in the [changelog](CHANGELOG.md) (1.7.0).
 
 ## Building
 

@@ -52,8 +52,8 @@ public abstract class MixinPressurePlateTinyIgnore {
 
     /**
      * Takes the tinies out of vanilla's count instead of replacing the
-     * query: other mods' changes to the query itself (Lilliput Unbound finds
-     * the bodies of a lattice level through it) stay in effect. The filter
+     * query: other mods' changes to the query itself (a mod may find
+     * bodies in its own levels through it) stay in effect. The filter
      * is vanilla's, so the result is what counting without tinies gives.
      */
     @Inject(method = "getEntityCount", at = @At("RETURN"), cancellable = true)

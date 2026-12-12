@@ -1,7 +1,7 @@
 # CurseForge / Modrinth page: what to add with the next release
 
-The pages describe 1.6.0, the released version; change them together with the release that
-ships what is on main (CHANGELOG.md, "Unreleased"). Only what that release contains.
+Released as **1.7.0** (2026-12-12): the pages still describe 1.6.0; add the following by hand (the release
+workflow uploads files and notes only). Only what 1.7.0 contains.
 
 ## Add to the feature list
 
@@ -9,9 +9,17 @@ ships what is on main (CHANGELOG.md, "Unreleased"). Only what that release conta
 - **Classic small falls** (optional, off by default): the original 1.6.4 mod's fall damage for small bodies. Setting: `general.classicSmallFalls`.
 - Fishing lines start at the rod tip at every size; arrows stuck in a giant keep their own size.
 
-## Add a "Works with" / "For mod developers" paragraph
+## Add a "For mod developers" paragraph
 
-Gulliver Unbound works together with **Lilliput Unbound** (blocks, fluids and items at 1/8 to 8 times their size; link once it is public): Gulliver resizes you, Lilliput the world around you. For mod developers: the Scale Frame API (a body moved in a scaled coordinate frame isn't scaled twice) and the Item Scale API (Gulliver's tiny tools, gliding paper, rafts, ropes, and bow, crossbow and trident draw times go by the holder's size next to the item). Without such a mod nothing changes.
+For mod developers: the Scale Frame API (a body moved in a scaled coordinate frame isn't scaled twice) and the Item
+Scale API (Gulliver's tiny tools, gliding paper, rafts, ropes, and bow, crossbow and trident draw times go by the
+holder's size next to the item). Without such a mod nothing changes.
+
+## Later, when Lilliput Unbound is released (not before: the owner keeps it unannounced)
+
+Gulliver Unbound works together with **Lilliput Unbound** (blocks, fluids and items at 1/8 to 8 times their size;
+link it): Gulliver resizes you, Lilliput the world around you. Then also put back the README section "Lilliput
+Unbound and other addons" (git show ca6a9de:README.md) and reply to issue #28 (Little Blocks).
 
 ## Compatibility notes
 

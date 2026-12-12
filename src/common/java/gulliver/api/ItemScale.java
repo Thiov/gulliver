@@ -5,7 +5,7 @@ import net.minecraft.world.item.ItemStack;
 
 /**
  * Item scales: a way for another mod to tell Gulliver an item stack's own
- * size (Lilliput Unbound's scaled items: a 1/8 paper is 0.125, a 2x paper 2)
+ * size (scaled items of another mod: a 1/8 paper is 0.125, a 2x paper 2)
  * and whether a body can hold a stack at all.
  *
  * <p>Gulliver's item-based tiny tools go by the holder's size next to the
@@ -35,7 +35,7 @@ public final class ItemScale {
         float size(ItemStack stack);
     }
 
-    /** Whether a holder can hold a stack at all (Lilliput Unbound: up to 8x its own size). */
+    /** Whether a holder can hold a stack at all (for example: up to 8x its own size). */
     public interface Holding {
         boolean canHold(LivingEntity holder, ItemStack stack);
     }

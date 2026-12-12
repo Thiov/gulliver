@@ -4,7 +4,7 @@ import net.minecraft.world.entity.Entity;
 
 /**
  * Scale Frames: a way for another mod to simulate a resized body's physics
- * in a scaled coordinate frame (Lilliput Unbound moves a 1/8 body as a
+ * in a scaled coordinate frame (for example, moving a 1/8 body as a
  * full-size body in a world that is 8 times larger). While such a frame is
  * active for a body, that mod has already scaled the body's movement by
  * {@code frameScale}; Gulliver's own movement rules then have to use the
